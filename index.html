@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrainScan AI</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">🌿</div><div><h1>GrainScan AI</h1><p>One Scan • Every Grain • Smarter Agriculture</p></div></div>
+ <button class="voice" onclick="speak('Welcome to GrainScan AI')">🔊 Jenny</button>
+</header>
+<main>
+<section id="home" class="page active">
+ <div class="hero-grid">
+  <article class="hero-card"><div class="emoji">🌾</div><h2>Standard Grain Analyzer</h2><p>Scan grains for visual quality screening and analysis.</p><button onclick="showPage('scan')">Open Analyzer →</button></article>
+  <article class="hero-card"><div class="emoji">🧺</div><h2>Three-Point Lot Analyzer</h2><p>Compare Top, Middle and Bottom portions of a lot.</p><button onclick="showPage('lot')">Analyze Lot →</button></article>
+ </div>
+ <h2 class="section-title">▥ Recent Analysis <button class="text-btn" onclick="showPage('history')">View All →</button></h2>
+ <div id="recent" class="panel muted">No saved analysis yet. Start your first scan.</div>
+ <div class="insights"><h2>💡 Key Insights</h2><p>✓ Screen visible grain appearance</p><p>✓ Review environmental risk indicators</p><p>✓ Get practical storage recommendations</p></div>
+ <h2 class="section-title">🌱 Our AI Modules</h2>
+ <div class="module-grid">
+  <button class="module" onclick="showPage('knowledge')">📖 <b>Grain Knowledge</b><small>Learn about grains & growing conditions</small></button>
+  <button class="module" onclick="showPage('investigation')">🔬 <b>Deterioration Investigation</b><small>Explore possible causes of grain damage</small></button>
+  <button class="module" onclick="showPage('moisture')">💧 <b>Moisture Analysis</b><small>Review moisture measurement guidance</small></button>
+  <button class="module" onclick="showPage('storage')">🏠 <b>Storage Recommendations</b><small>Get storage suggestions</small></button>
+  <button class="module" onclick="showPage('climate')">🌦️ <b>Environmental & Climate</b><small>Assess ambient conditions</small></button>
+ </div>
+</section>
+
+<section id="scan" class="page">
+ <h2>Standard Grain Analyzer</h2>
+ <form id="scanForm" class="panel">
+  <label>Grain type<select name="grain" class="grain-select"></select></label>
+  <label>Grain image<input name="image" type="file" accept="image/*" capture="environment" required></label>
+  <div class="two"><label>Ambient temperature °C (optional)<input name="temperature" type="number" step="0.1"></label><label>Relative humidity % (optional)<input name="humidity" type="number" step="0.1" min="0" max="100"></label></div>
+  <label>Location / storage note (optional)<input name="location" placeholder="e.g. Warehouse A"></label>
+  <button class="primary">Analyze Image</button>
+ </form><div id="scanResult"></div>
+</section>
+
+<section id="lot" class="page">
+ <h2>Three-Point Lot Analyzer</h2>
+ <p class="muted">Upload separate representative samples from the top, middle and bottom of the bag or lot.</p>
+ <form id="lotForm" class="panel">
+  <label>Grain type<select name="grain" class="grain-select"></select></label>
+  <label>Top sample<input name="top" type="file" accept="image/*" capture="environment" required></label>
+  <label>Middle sample<input name="middle" type="file" accept="image/*" capture="environment" required></label>
+  <label>Bottom sample<input name="bottom" type="file" accept="image/*" capture="environment" required></label>
+  <div class="two"><label>Temperature °C<input name="temperature" type="number" step=".1"></label><label>Humidity %<input name="humidity" type="number" step=".1"></label></div>
+  <button class="primary">Compare Three Portions</button>
+ </form><div id="lotResult"></div>
+</section>
+
+<section id="knowledge" class="page"><h2>Grain Knowledge</h2><div class="panel">
+ <label>Select grain<select id="knowledgeGrain" class="grain-select"></select></label><button class="primary" onclick="loadKnowledge()">Get Grain Information</button><div id="knowledgeResult"></div>
+</div></section>
+
+<section id="investigation" class="page"><h2>Deterioration Investigation</h2><div class="panel">
+ <p>Select visible signs observed in the sample.</p>
+ <div class="checks"><label><input type="checkbox" value="dark spots"> Dark spots</label><label><input type="checkbox" value="broken kernels"> Broken kernels</label><label><input type="checkbox" value="insect holes"> Insect holes</label><label><input type="checkbox" value="visible mould-like growth"> Visible mould-like growth</label><label><input type="checkbox" value="musty odour"> Musty odour</label><label><input type="checkbox" value="discolouration"> Discolouration</label></div>
+ <button class="primary" onclick="investigate()">Investigate Possible Causes</button><div id="investigationResult"></div>
+</div></section>
+
+<section id="moisture" class="page"><h2>Moisture Analysis</h2><div class="panel">
+ <h3>Grain moisture measurement</h3><p>Ordinary RGB photos cannot reliably measure internal grain moisture. For an actual percentage, enter a calibrated moisture-meter reading.</p>
+ <label>Measured moisture (%)<input id="meterValue" type="number" min="0" max="100" step=".1" placeholder="Enter meter reading"></label>
+ <button class="primary" onclick="showMoisture()">Interpret Reading</button><div id="moistureResult"></div>
+ <p class="notice">Photo-only estimates are not presented as measured moisture.</p>
+</div></section>
+
+<section id="storage" class="page"><h2>Storage Recommendations</h2><div class="panel">
+ <label>Grain<select id="storageGrain" class="grain-select"></select></label>
+ <label>Visual quality score (0–100)<input id="storageQuality" type="number" min="0" max="100" value="85"></label>
+ <label>Ambient temperature °C<input id="storageTemp" type="number" step=".1"></label>
+ <label>Ambient relative humidity %<input id="storageHumidity" type="number" step=".1"></label>
+ <button class="primary" onclick="getStorage()">Get Recommendations</button><div id="storageResult"></div>
+</div></section>
+
+<section id="climate" class="page"><h2>Environmental & Climate Analysis</h2><div class="panel">
+ <label>Grain<select id="climateGrain" class="grain-select"></select></label>
+ <label>Temperature °C<input id="climateTemp" type="number" step=".1"></label>
+ <label>Relative humidity %<input id="climateHumidity" type="number" min="0" max="100" step=".1"></label>
+ <button class="primary" onclick="getClimate()">Assess Environment</button><div id="climateResult"></div>
+</div></section>
+
+<section id="history" class="page"><h2>Analysis History</h2><div id="historyList"></div></section>
+<section id="report" class="page"><h2>Analysis Report</h2><p>Complete a scan to create a report. Open History to download a saved PDF report.</p></section>
+<section id="about" class="page"><h2>About GrainScan AI</h2><div class="panel"><p>One Scan • Every Grain • Smarter Agriculture</p><p>GrainScan AI is a prototype for visual grain screening, lot comparison, grain knowledge and storage decision support.</p><p>It is not a certified grading, food-safety or laboratory instrument.</p></div></section>
+</main>
+<nav class="bottom">
+ <button onclick="showPage('home')">⌂<small>Home</small></button><button onclick="showPage('scan')">▣<small>Scan</small></button><button onclick="showPage('report')">▤<small>Report</small></button><button onclick="showPage('history')">◷<small>History</small></button><button onclick="showPage('about')">ⓘ<small>About</small></button>
+</nav>
+<script src="/static/app.js"></script>
+</body></html>
